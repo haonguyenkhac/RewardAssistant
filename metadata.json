@@ -1,0 +1,6 @@
+{
+  "name": "Reward Assistant Studio",
+  "description": "Android 15 & Xiaomi HyperOS workbench for testing AdStateDetector OCR rules, simulating rewarded-ad sessions, and exporting the Reward Assistant Kotlin project.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
