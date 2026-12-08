@@ -45,7 +45,6 @@ echo "Da tao APK tai: app/build/outputs/apk/debug/app-debug.apk"
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -64,8 +63,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android 36 platform & build-tools
-        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Accept SDK licenses & install Android 36 platform
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "build-tools;35.0.0"
 
       - name: Setup Gradle 8.13
         uses: gradle/actions/setup-gradle@v4
@@ -73,13 +74,18 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: |
+          if [ -f "android/settings.gradle.kts" ]; then
+            cd android
+          fi
+          gradle assembleDebug --no-daemon
 
       - name: Upload app-debug.apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: RewardAssistant-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
 `;
   const settingsGradle = `pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement {
@@ -130,6 +136,7 @@ android {
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.10.00"))
+    implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -1040,9 +1047,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -1088,7 +1097,10 @@ class MainActivity : ComponentActivity() {
                             "không click quảng cáo và không tự đóng quảng cáo."
                         )
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             GameProfileRegistry.profiles.forEach { profile ->
                                 FilterChip(
                                     selected = snapshot.activeProfile.id == profile.id,

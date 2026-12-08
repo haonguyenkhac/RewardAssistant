@@ -127,7 +127,7 @@ export default function App() {
     const files = generateAndroidProjectFiles('suite-0.4', profiles, targetOs);
     const blob = buildZipBlob(
       files.map((f) => ({
-        path: `RewardAssistant/${f.path}`,
+        path: f.path,
         content: f.content,
       }))
     );

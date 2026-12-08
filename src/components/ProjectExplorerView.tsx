@@ -43,7 +43,7 @@ export const ProjectExplorerView: React.FC<ProjectExplorerViewProps> = ({
 
   const handleDownloadZip = () => {
     const zipEntries = files.map((file) => ({
-      path: `RewardAssistant/${file.path}`,
+      path: file.path,
       content: file.content,
     }));
     const blob = buildZipBlob(zipEntries);
@@ -138,13 +138,13 @@ export const ProjectExplorerView: React.FC<ProjectExplorerViewProps> = ({
       <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start gap-3 text-xs text-slate-700 leading-relaxed">
         <Info className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
         <p>
-          Môi trường web này không cài sẵn Android SDK và JDK 17 nên không thể
-          biên dịch trực tiếp tệp <code className="font-mono">.apk</code> tại
-          đây. Gói ZIP tải về đã tích hợp sẵn{' '}
-          <code className="font-mono">.github/workflows/build-apk.yml</code> (đẩy
-          lên GitHub để tự động tải <code className="font-mono">app-debug.apk</code>{' '}
-          không cần Android Studio) và <code className="font-mono">build-apk.sh</code>{' '}
-          để build nhanh trên Ubuntu.
+          Nếu bạn bấm <strong>Push to GitHub</strong> trực tiếp từ AI Studio,
+          workflow <code className="font-mono">.github/workflows/build-apk.yml</code>{' '}
+          ở thư mục gốc sẽ tự động biên dịch thư mục{' '}
+          <code className="font-mono">android/</code>. Sau khi push xong, mở
+          tab <strong>Actions → Build Debug APK</strong> trên GitHub và tải{' '}
+          <code className="font-mono">RewardAssistant-debug-apk</code> trong mục{' '}
+          <strong>Artifacts</strong> để lấy tệp <code className="font-mono">app-debug.apk</code>.
         </p>
       </div>
 
